@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The Question 💘</title>
+  <style>
+    :root{
+      --bg1:#0b0b14; --bg2:#1b0f1f;
+      --border:#ffffff1f; --text:#f7f7fb; --muted:#cfcfe6;
+      --accent:#ff4d6d; --accent2:#ffb3c1;
+      --card:#121224cc; --shadow: 0 16px 50px rgba(0,0,0,.45);
+      --radius: 22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 20% 10%, #2b1433 0%, transparent 60%),
+                  radial-gradient(900px 500px at 80% 40%, #1a2a55 0%, transparent 60%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+      display:flex; align-items:center; justify-content:center;
+      padding:18px; overflow:hidden;
+    }
+    .card{
+      width:min(760px, 100%);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--card);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(12px);
+      padding:26px;
+      text-align:center;
+    }
+    .kicker{color:var(--accent2); letter-spacing:.12em; text-transform:uppercase; font-weight:700; font-size:12px;}
+    h1{margin:10px 0 10px; font-size:42px; line-height:1.05; letter-spacing:-0.02em;}
+    p{margin:0; color:var(--muted); line-height:1.6}
+    .btnRow{
+      margin-top:18px;
+      display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+      position:relative;
+      min-height:70px;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:12px 14px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:650;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      display:inline-flex; gap:10px; align-items:center;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.09)}
+    .btnPrimary{
+      border-color: rgba(255,77,109,.55);
+      background: linear-gradient(135deg, rgba(255,77,109,.32), rgba(255,179,193,.12));
+    }
+    .btnPrimary:hover{border-color: rgba(255,77,109,.85)}
+    #noBtn{position:relative;}
+    .small{margin-top:10px; font-size:13px; color:rgba(255,255,255,.6)}
+    a{color:inherit}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="kicker">okay… important</div>
+    <h1 id="askTitle">Will you be my Valentine? 💘</h1>
+    <p id="askText">Choose wisely 😌</p>
+
+    <div class="btnRow" id="row">
+      <button class="btn btnPrimary" id="yesBtn" style="transform:scale(1)">Yes ❤️</button>
+      <button class="btn" id="noBtn">No 🙈</button>
+    </div>
+
+    <div class="small">
+      <a href="index.html">← back</a>
+    </div>
+  </div>
+
+<script>
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+  const row = document.getElementById("row");
+  const askText = document.getElementById("askText");
+
+  let yesScale = 1;
+
+  function growYes(amount=0.18){
+    yesScale = Math.min(2.6, yesScale + amount);
+    yesBtn.style.transform = `scale(${yesScale})`;
+  }
+
+  function dodgeNo(){
+    const rect = row.getBoundingClientRect();
+    const maxX = Math.min(180, rect.width/2 - 50);
+    const maxY = 34;
+    const dx = (Math.random()*2 - 1) * maxX;
+    const dy = (Math.random()*2 - 1) * maxY;
+    noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    setTimeout(()=> noBtn.style.transform="translate(0,0)", 650);
+  }
+
+  noBtn.addEventListener("mouseover", dodgeNo);
+  noBtn.addEventListener("click", ()=>{
+    growYes(0.22);
+    dodgeNo();
+    askText.textContent = "Hmm… interesting choice 😌 (try again)";
+  });
+
+  yesBtn.addEventListener("click", ()=>{
+    window.location.href = "main.html";
+  });
+</script>
+</body>
+</html>

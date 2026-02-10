@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Valentine’s Day ❤️</title>
+  <style>
+    :root{
+      --bg1:#0b0b14; --bg2:#1b0f1f;
+      --card:#121224cc; --border:#ffffff1f;
+      --text:#f7f7fb; --muted:#cfcfe6;
+      --accent:#ff4d6d; --accent2:#ffb3c1;
+      --shadow: 0 16px 50px rgba(0,0,0,.45);
+      --radius: 22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 20% 10%, #2b1433 0%, transparent 60%),
+                  radial-gradient(900px 500px at 80% 40%, #1a2a55 0%, transparent 60%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+    #hearts{position:fixed; inset:0; z-index:0; pointer-events:none;}
+    #confetti{position:fixed; inset:0; z-index:25; pointer-events:none; display:none;}
+    .wrap{position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:26px 16px 80px;}
+
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding:14px 6px 22px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:10px 14px; border:1px solid var(--border);
+      border-radius:999px; background:rgba(255,255,255,.06);
+      box-shadow: 0 8px 30px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px); user-select:none;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background:linear-gradient(180deg,var(--accent),var(--accent2));
+      box-shadow:0 0 18px rgba(255,77,109,.55);
+    }
+    nav{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;}
+    nav a{
+      text-decoration:none; padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:999px; background:rgba(255,255,255,.05);
+      transition:transform .15s ease, background .15s ease;
+      font-size:14px; color:var(--muted);
+    }
+    nav a:hover{transform:translateY(-1px); background:rgba(255,255,255,.09); color:var(--text)}
+    @media (max-width:900px){ nav{justify-content:flex-start;} }
+
+    .hero{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:16px;
+      align-items:stretch;
+      margin-top:8px;
+    }
+    @media (max-width:900px){ .hero{grid-template-columns:1fr;} }
+
+    .card{
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--card);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .heroMain{padding:26px}
+    .kicker{color:var(--accent2); letter-spacing:.12em; text-transform:uppercase; font-weight:700; font-size:12px;}
+    h1{margin:10px 0 8px; font-size:42px; line-height:1.05; letter-spacing:-0.02em;}
+    .subtitle{margin:0; color:var(--muted); font-size:16px; line-height:1.55; max-width:60ch;}
+    .ctaRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;}
+    .btn{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:12px 14px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:650;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      display:inline-flex; gap:10px; align-items:center;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.09)}
+    .btnPrimary{
+      border-color: rgba(255,77,109,.55);
+      background: linear-gradient(135deg, rgba(255,77,109,.32), rgba(255,179,193,.12));
+    }
+
+    .heroSide{padding:18px; display:flex; flex-direction:column; gap:12px;}
+    .stat{
+      padding:16px; border-radius:18px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.05);
+    }
+    .stat h3{margin:0 0 6px; font-size:16px}
+    .stat p{margin:0; color:var(--muted); line-height:1.5}
+    .muted{color:var(--muted); line-height:1.6}
+
+    section.card{padding:22px}
+    section h2{margin:0 0 10px; font-size:22px}
+
+    /* Photo wall (no captions) */
+    .wall{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:12px;
+    }
+    @media (max-width:980px){ .wall{grid-template-columns:repeat(3,1fr);} }
+    @media (max-width:720px){ .wall{grid-template-columns:repeat(2,1fr);} }
+
+    .polaroid{
+      position:relative;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      box-shadow: 0 14px 40px rgba(0,0,0,.35);
+      overflow:hidden;
+      cursor:pointer;
+      transform: rotate(var(--r));
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .polaroid:hover{
+      transform: rotate(var(--r)) translateY(-2px) scale(1.01);
+      border-color: rgba(255,255,255,.28);
+      background:rgba(255,255,255,.08);
+    }
+    .polaroid .img{
+      width:100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, rgba(255,77,109,.18), rgba(30,30,60,.35));
+      display:flex; align-items:center; justify-content:center;
+      color:rgba(255,255,255,.75);
+      font-weight:800;
+      text-align:center;
+      padding:10px;
+    }
+    .polaroid img{width:100%; height:100%; object-fit:cover; display:block;}
+
+    /* Reasons */
+    .pill{
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.05);
+    }
+
+    footer{
+      margin-top:22px;
+      color:rgba(255,255,255,.55);
+      text-align:center;
+      font-size:13px;
+      padding:20px 0 0;
+    }
+
+    /* Modal */
+    .modalBackdrop{
+      position:fixed; inset:0;
+      display:none; align-items:center; justify-content:center;
+      background:rgba(0,0,0,.55);
+      z-index:30; padding:16px;
+    }
+    .modal{
+      width:min(760px, 100%);
+      border-radius:24px; border:1px solid var(--border);
+      background: rgba(18,18,36,.92);
+      box-shadow: 0 18px 70px rgba(0,0,0,.6);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    .modalHeader{
+      padding:16px 18px;
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .modalBody{padding:18px}
+    .x{
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      border-radius:12px;
+      padding:8px 10px;
+      color:var(--text);
+    }
+
+    /* Lightbox */
+    .lightboxInner{display:grid; gap:12px;}
+    .lightboxImg{
+      width:100%;
+      border-radius:18px; border:1px solid rgba(255,255,255,.14);
+      overflow:hidden; background:rgba(255,255,255,.05);
+    }
+    .lightboxImg img{width:100%; height:auto; display:block;}
+    .row{display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between;}
+
+    /* Peonies */
+    .peony{
+      position:fixed;
+      left:var(--x); top:var(--y);
+      transform: translate(-50%, -50%) scale(var(--s));
+      z-index:60;
+      pointer-events:none;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+      animation: floatUp var(--t) ease-out forwards;
+      font-size: 28px;
+    }
+    @keyframes floatUp{
+      0%   { opacity:0; transform: translate(-50%,-30%) scale(var(--s)) rotate(0deg); }
+      10%  { opacity:1; }
+      100% { opacity:0; transform: translate(-50%,-220%) scale(calc(var(--s) * 1.15)) rotate(var(--r)); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hearts"></canvas>
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <header>
+      <div class="badge">
+        <span class="dot"></span>
+        <span id="topBadge">For <b>Her Name</b> — from <b>Your Name</b></span>
+      </div>
+      <nav>
+        <a href="#photos">Photos</a>
+        <a href="#reasons">Reasons</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="card heroMain">
+        <div class="kicker">Happy Valentine’s Day</div>
+        <h1 id="headline">You + Me = ❤️</h1>
+        <p class="subtitle" id="subhead">CUSTOMIZE ME</p>
+
+        <div class="ctaRow">
+          <button class="btn btnPrimary" id="openLetterBtn">💌 Open my letter</button>
+          <button class="btn" id="flowersBtn">🌷 Flowers</button>
+          <button class="btn" id="shuffleBtn">🌀 Shuffle photos</button>
+        </div>
+      </div>
+
+      <div class="card heroSide">
+        <div class="stat">
+          <h3>Countdown</h3>
+          <p>Time until our next date: <b id="countdown">loading…</b></p>
+        </div>
+
+        <div class="stat">
+          <h3>Date details</h3>
+          <p class="muted">
+            <b>Plan:</b> <span id="datePlan"></span><br/>
+            <b>Location:</b> <span id="dateLocation"></span><br/>
+            <b>Dress code:</b> <span id="dressCode"></span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" id="photos" style="margin-top:16px;">
+      <h2>Memory wall 📸</h2>
+      <p class="muted">Tap any photo to open it.</p>
+      <div class="wall" id="wall"></div>
+    </section>
+
+    <section class="card" id="reasons" style="margin-top:16px;">
+      <h2>Reasons I love you</h2>
+      <p class="muted">Tap for a new reason (and yes, I could do this all day).</p>
+      <div class="pill" id="reasonBox" style="margin-top:12px;">💖 You’re my favorite person to talk to.</div>
+      <div class="ctaRow" style="margin-top:12px;">
+        <button class="btn btnPrimary" id="newReasonBtn">Another reason</button>
+      </div>
+    </section>
+
+    <footer>
+      Made with love. ❤️
+    </footer>
+  </div>
+
+  <!-- Letter Modal -->
+  <div class="modalBackdrop" id="letterBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHeader">
+        <b>💌 A letter for you</b>
+        <button class="x" id="closeLetterBtn">Close</button>
+      </div>
+      <div class="modalBody">
+        <p class="muted" id="letterText" style="font-size:15px; white-space:pre-wrap;"></p>
+        <div class="pill" style="margin-top:14px;">
+          <b>PS:</b> <span class="muted" id="psText"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox -->
+  <div class="modalBackdrop" id="photoBackdrop">
+    <div class="modal">
+      <div class="modalHeader">
+        <b id="photoTitle">📸</b>
+        <button class="x" id="closePhotoBtn">Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="lightboxInner">
+          <div class="lightboxImg"><img id="photoImg" src="" alt="memory"/></div>
+          <div class="row">
+            <button class="btn" id="prevPhoto">← Prev</button>
+            <button class="btn" id="nextPhoto">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/** =========================
+ * CUSTOMIZE ME
+ * ========================== */
+const HER_NAME = "Deeya";
+const YOUR_NAME = "Shivom";
+const HEADLINE = `Happy Valentine’s Day, ${HER_NAME} 💖`;
+const SUBHEAD  = `I made this for you because you make my life better in every way.`;
+
+const NEXT_DATE = "2026-02-14T19:30:00"; // next Facetime date/time
+
+const DATE_PLAN = "cooking + creative workshop(still thinking) + movie + talking❤️";
+const DATE_LOCATION = "FaceTime (wherever you’d like prolly your home)";
+const DRESS_CODE = "Wear anything you’d like 🙂";
+
+const LETTER_TEXT =
+`Hey ${HER_NAME}!,
+
+Happy Valentine’s Day ❤️
+
+I can't believe this is our fourth valentines day together! I just wanted to let you know how much I adore you. I love you for so many reasons, but honestly the biggest one is how you make me feel understood, supported, and happy. You are my favorite person to talk to everyday and my best friend!
+
+Even though we are separated by distance atm. I miss you a lot, and I’m going to try my best to make valentines day special. 
+
+I love you❤️!
+
+Love,
+${YOUR_NAME}`;
+
+const PS_TEXT = "I tried to make the flowers peonies❤️";
+
+const REASONS = [
+  "Your smile (in your eyes too) lights up the room",
+  "You’re my favorite person to talk to(I want to tell you everything)",
+  "When you get excited about little things, it makes me happy too",
+  "Your voice makes me feel calm and safe",
+  "You’re gorgeous",
+  "You inspire me to be better everyday",
+  "You laugh at my jokes (even when they aren't funny)",
+  "You care so much about people, even when it drives me a little crazy. it’s one of my favorite things about you",
+  "You care about your family deeply",
+  "You are so motivated, and you genuinely care for your future and who you are becoming",
+  "The way you mimic me in the cutest ways",
+  "You always know how to help",
+  "Your curiosity about everything"
+];
+
+// Photos: put these files next to main.html
+const PHOTOS = [
+  { src:"IMG1.jpg" },
+  { src:"IMG2.JPG" },
+  { src:"IMG3.JPG" },
+  { src:"IMG4.JPG" },
+  { src:"IMG5.JPG" },
+  { src:"IMG6.jpg" },
+  { src:"IMG7.JPG" },
+  { src:"IMG8.JPG" }
+];
+
+/** Helpers */
+const $ = (id) => document.getElementById(id);
+
+/** Hook up */
+$("topBadge").innerHTML = `For <b>${HER_NAME}</b> — from <b>${YOUR_NAME}</b>`;
+$("headline").textContent = HEADLINE;
+$("subhead").textContent  = SUBHEAD;
+$("datePlan").textContent = DATE_PLAN;
+$("dateLocation").textContent = DATE_LOCATION;
+$("dressCode").textContent = DRESS_CODE;
+
+/** Countdown */
+function updateCountdown(){
+  const target = new Date(NEXT_DATE).getTime();
+  const now = Date.now();
+  let diff = Math.max(0, target - now);
+  const d = Math.floor(diff / (1000*60*60*24)); diff -= d*(1000*60*60*24);
+  const h = Math.floor(diff / (1000*60*60)); diff -= h*(1000*60*60);
+  const m = Math.floor(diff / (1000*60)); diff -= m*(1000*60);
+  $("countdown").textContent = `${d}d ${h}h ${m}m`;
+}
+updateCountdown();
+setInterval(updateCountdown, 30_000);
+
+/** Letter modal */
+const letterBackdrop = $("letterBackdrop");
+$("letterText").textContent = LETTER_TEXT;
+$("psText").textContent = PS_TEXT;
+
+function openLetter(){ letterBackdrop.style.display="flex"; }
+function closeLetter(){ letterBackdrop.style.display="none"; }
+
+$("openLetterBtn").addEventListener("click", openLetter);
+$("closeLetterBtn").addEventListener("click", closeLetter);
+letterBackdrop.addEventListener("click",(e)=>{ if(e.target===letterBackdrop) closeLetter(); });
+
+/** Reasons (no add button) */
+let reasonsPool = [...REASONS];
+function pickReason(){
+  if(reasonsPool.length===0) reasonsPool=[...REASONS];
+  const i = Math.floor(Math.random()*reasonsPool.length);
+  const r = reasonsPool.splice(i,1)[0];
+  $("reasonBox").textContent = "💖 " + r;
+}
+$("newReasonBtn").addEventListener("click", pickReason);
+
+/** Photos wall + lightbox (no captions) */
+const wall = $("wall");
+let photoIndex = 0;
+
+function randRot(){ return (Math.random()*8 - 4).toFixed(2) + "deg"; }
+
+function renderWall(){
+  wall.innerHTML = PHOTOS.map((p, idx)=>`
+    <div class="polaroid" data-idx="${idx}" style="--r:${randRot()}">
+      <div class="img">
+        <img src="${p.src}" alt="photo ${idx+1}"
+             onerror="this.remove(); this.parentElement.textContent='Add ${p.src}';">
+      </div>
+    </div>
+  `).join("");
+
+  wall.querySelectorAll(".polaroid").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      photoIndex = Number(el.dataset.idx);
+      openPhoto(photoIndex);
+    });
+  });
+}
+renderWall();
+
+$("shuffleBtn").addEventListener("click", ()=>{
+  for(let i = PHOTOS.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [PHOTOS[i], PHOTOS[j]] = [PHOTOS[j], PHOTOS[i]];
+  }
+  renderWall();
+});
+
+const photoBackdrop = $("photoBackdrop");
+function openPhoto(i){
+  const p = PHOTOS[i];
+  $("photoTitle").textContent = `Photo ${i+1} 💗`;
+  $("photoImg").src = p.src || "";
+  photoBackdrop.style.display = "flex";
+}
+function closePhoto(){ photoBackdrop.style.display="none"; }
+$("closePhotoBtn").addEventListener("click", closePhoto);
+photoBackdrop.addEventListener("click",(e)=>{ if(e.target===photoBackdrop) closePhoto(); });
+
+$("prevPhoto").addEventListener("click", ()=>{
+  photoIndex = (photoIndex - 1 + PHOTOS.length) % PHOTOS.length;
+  openPhoto(photoIndex);
+});
+$("nextPhoto").addEventListener("click", ()=>{
+  photoIndex = (photoIndex + 1) % PHOTOS.length;
+  openPhoto(photoIndex);
+});
+
+/** Flowers = peonies pop up (🌸) */
+function popPeonies(count=22){
+  for(let i=0;i<count;i++){
+    const el = document.createElement("div");
+    el.className = "peony";
+    el.textContent = "🌸";
+    el.style.setProperty("--x", (Math.random()*90 + 5) + "vw");
+    el.style.setProperty("--y", (Math.random()*50 + 45) + "vh");
+    el.style.setProperty("--s", (Math.random()*0.9 + 0.8).toFixed(2));
+    el.style.setProperty("--t", (Math.random()*1.2 + 1.2).toFixed(2) + "s");
+    el.style.setProperty("--r", (((Math.random()*70)-35)|0) + "deg");
+    document.body.appendChild(el);
+    setTimeout(()=> el.remove(), 2200);
+  }
+}
+document.getElementById("flowersBtn").addEventListener("click", ()=> popPeonies(26));
+
+/** Floating hearts background */
+const canvas = $("hearts");
+const ctx = canvas.getContext("2d");
+let W,H;
+function resize(){
+  W = canvas.width = window.innerWidth * devicePixelRatio;
+  H = canvas.height = window.innerHeight * devicePixelRatio;
+}
+window.addEventListener("resize", resize);
+resize();
+
+const hearts = Array.from({length: 40}, () => spawnHeart(true));
+function spawnHeart(initial=false){
+  const x = Math.random() * W;
+  const y = initial ? (Math.random() * H) : (H + Math.random()*200);
+  const s = (8 + Math.random()*18) * devicePixelRatio;
+  const speed = (0.25 + Math.random()*0.8) * devicePixelRatio;
+  const drift = (Math.random()*0.8 - 0.4) * devicePixelRatio;
+  const alpha = 0.18 + Math.random()*0.30;
+  return {x,y,s,speed,drift,alpha,rot:Math.random()*Math.PI, rSpeed:(Math.random()*0.02-0.01)};
+}
+function drawHeart(x,y,size,rot,alpha){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rot);
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  const s = size;
+  ctx.moveTo(0, s*0.35);
+  ctx.bezierCurveTo(0, -s*0.15, -s*0.55, -s*0.15, -s*0.55, s*0.25);
+  ctx.bezierCurveTo(-s*0.55, s*0.62, -s*0.15, s*0.85, 0, s);
+  ctx.bezierCurveTo(s*0.15, s*0.85, s*0.55, s*0.62, s*0.55, s*0.25);
+  ctx.bezierCurveTo(s*0.55, -s*0.15, 0, -s*0.15, 0, s*0.35);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(-s, -s, s, s);
+  grad.addColorStop(0, "rgba(255,77,109,1)");
+  grad.addColorStop(1, "rgba(255,179,193,1)");
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+}
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<hearts.length;i++){
+    const h = hearts[i];
+    h.y -= h.speed;
+    h.x += h.drift;
+    h.rot += h.rSpeed;
+    drawHeart(h.x, h.y, h.s, h.rot, h.alpha);
+    if(h.y < -200 || h.x < -200 || h.x > W+200){
+      hearts[i] = spawnHeart(false);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+/** Confetti on page load */
+const conf = document.getElementById("confetti");
+const cctx = conf.getContext("2d");
+function confResize(){
+  conf.width = window.innerWidth * devicePixelRatio;
+  conf.height = window.innerHeight * devicePixelRatio;
+}
+window.addEventListener("resize", confResize);
+confResize();
+
+function launchConfetti(){
+  conf.style.display = "block";
+  let pieces = Array.from({length: 240}, () => ({
+    x: Math.random()*conf.width,
+    y: -Math.random()*conf.height*0.2,
+    w: (4+Math.random()*6)*devicePixelRatio,
+    h: (8+Math.random()*14)*devicePixelRatio,
+    vx: (Math.random()*2-1)*devicePixelRatio,
+    vy: (2+Math.random()*6)*devicePixelRatio,
+    rot: Math.random()*Math.PI,
+    vr: (Math.random()*0.2-0.1),
+    a: 0.95
+  }));
+  let frames = 0;
+  (function ctick(){
+    frames++;
+    cctx.clearRect(0,0,conf.width, conf.height);
+    for(const p of pieces){
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.vy *= 0.995;
+      p.vy += 0.03*devicePixelRatio;
+
+      cctx.save();
+      cctx.translate(p.x,p.y);
+      cctx.rotate(p.rot);
+      cctx.globalAlpha = p.a;
+      cctx.fillStyle = `hsla(${Math.random()*20+340}, 85%, 65%, 1)`;
+      cctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      cctx.restore();
+    }
+    pieces = pieces.filter(p => p.y < conf.height + 90);
+    if(frames < 220 && pieces.length){
+      requestAnimationFrame(ctick);
+    } else {
+      conf.style.display = "none";
+    }
+  })();
+}
+window.addEventListener("load", launchConfetti);
+</script>
+</body>
+</html>
